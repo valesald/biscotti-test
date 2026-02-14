@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>biscotti</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 30px;
+            padding: 60px 80px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            min-width: 400px;
+            text-align: center;
+        }
+        
+        .amount {
+            font-size: 6em;
+            font-weight: bold;
+            transition: color 0.3s ease;
+        }
+        
+        .amount.positive {
+            color: #10b981;
+        }
+        
+        .amount.warning {
+            color: #f59e0b;
+        }
+        
+        .amount.negative {
+            color: #ef4444;
+        }
+        
+        .loading {
+            font-size: 3em;
+            color: #667eea;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                min-width: auto;
+                padding: 40px 40px;
+            }
+            
+            .amount {
+                font-size: 4em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="content" class="loading">...</div>
+    </div>
+
+    <script>
+        const API_URL = 'https://script.google.com/macros/s/AKfycbyuo_0LozQk3p1mtNeNU3RqiB_tFTC9eGxVaTtgwh3LwvD6HktKAqt-6NbslhbZlZOz/exec';
+        
+        function formatCurrency(value) {
+            const formatted = new Intl.NumberFormat('es-AR', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(value);
+            return '$' + formatted;
+        }
+        
+        async function loadBudget() {
+            const contentEl = document.getElementById('content');
+            
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+                const availableValue = parseFloat(data.available);
+                
+                let colorClass = 'positive';
+                if (availableValue < 0) {
+                    colorClass = 'negative';
+                } else if (availableValue < 100) {
+                    colorClass = 'warning';
+                }
+                
+                contentEl.className = `amount ${colorClass}`;
+                contentEl.textContent = formatCurrency(availableValue);
+                
+            } catch (error) {
+                contentEl.className = 'loading';
+                contentEl.textContent = '?';
+            }
+        }
+        
+        loadBudget();
+        setInterval(loadBudget, 5 * 60 * 1000);
+    </script>
+</body>
+</html>
